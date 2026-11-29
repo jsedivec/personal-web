@@ -1,4 +1,5 @@
 import Image from "next/image";
+import VanoceBanner from "./VanoceBanner";
 
 export default function Hero() {
   return (
@@ -11,6 +12,9 @@ export default function Hero() {
           />
 
           <div className="relative max-w-lg">
+            <div className="mb-6">
+              <VanoceBanner />
+            </div>
             <p className="rise text-sm leading-snug text-teal sm:text-base">
               učím lidi se lépe hýbat a tvořím weby
             </p>
