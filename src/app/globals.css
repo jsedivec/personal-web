@@ -7,6 +7,9 @@
   --teal-soft: #d5e6e2;
   --paper: #f3eadc;
   --sand: #e7dcc8;
+  --ember: #c45c26;
+  --ember-soft: #f3e2d6;
+  --gold: #c4a574;
 }
 
 @theme inline {
@@ -16,6 +19,9 @@
   --color-teal-soft: var(--teal-soft);
   --color-paper: var(--paper);
   --color-sand: var(--sand);
+  --color-ember: var(--ember);
+  --color-ember-soft: var(--ember-soft);
+  --color-gold: var(--gold);
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space), ui-sans-serif, system-ui, sans-serif;
 }

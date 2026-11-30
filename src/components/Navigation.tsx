@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import Logo from "./Logo";
 
 const navItems = [
-  { href: "#o-mne", label: "O mně" },
-  { href: "#sluzby", label: "Služby" },
-  { href: "#weby", label: "Weby" },
-  { href: "#kontakt", label: "Kontakt" },
+  { href: "/#o-mne", label: "O mně" },
+  { href: "/#sluzby", label: "Služby" },
+  { href: "/#weby", label: "Weby" },
+  { href: "/#kontakt", label: "Kontakt" },
 ];
 
 export default function Navigation() {
@@ -28,9 +29,9 @@ export default function Navigation() {
     >
       <nav className="relative mx-auto max-w-6xl px-5 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center justify-between">
-          <a href="#" aria-label="Jirka Šedivec — domů">
+          <Link href="/" aria-label="Jirka Šedivec, domů">
             <Logo markClassName="h-9 w-9" />
-          </a>
+          </Link>
 
           <ul className="hidden items-center gap-8 lg:flex">
             {navItems.map((item) => (
