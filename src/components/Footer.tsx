@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Logo from "./Logo";
 
 export default function Footer() {
@@ -9,6 +10,12 @@ export default function Footer() {
         <Logo markClassName="h-8 w-8" />
         <p className="text-sm text-foreground/50">© {currentYear}</p>
         <div className="flex items-center gap-6 text-sm">
+          <Link
+            href="/poukazy"
+            className="text-foreground/60 transition-colors hover:text-foreground"
+          >
+            Poukazy
+          </Link>
           <a
             href="https://www.instagram.com/jirka_sedivec"
             target="_blank"
