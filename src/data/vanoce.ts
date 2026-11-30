@@ -1,5 +1,5 @@
 /**
- * Trénink na Vánoce, advent 2026.
+ * Advent v pohybu, advent 2026.
  *
  * Až natočíš Reel, vlož jeho URL do pole `reelUrl` u daného dne
  * a pushni změnu. Stačí odkaz ve tvaru:
@@ -9,7 +9,7 @@
  * bez URL odkáže na profil @jirka_sedivec.
  */
 export const INSTAGRAM_PROFILE_URL = "https://www.instagram.com/jirka_sedivec";
-export const VANOCE_HASHTAG = "treninknavanoce";
+export const VANOCE_HASHTAG = "adventvpohybu";
 export const VANOCE_YEAR = 2026;
 export const VANOCE_TIMEZONE = "Europe/Prague";
 
