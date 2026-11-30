@@ -35,7 +35,7 @@ export default function PoukazyPage() {
             <p className="rise rise-d2 mt-6 max-w-xl text-base leading-relaxed text-foreground/70 sm:text-lg">
               Poukaz na pohybové lekce v Plzni, v hodnotě 1 000, 1 500 nebo
               2 000 Kč. Vyberte hodnotu, zanechte e-mail a já vám pošlu fakturu.
-              Po zaplacení dostanete poukaz e-mailem, případně i vytištěný.
+              Po zaplacení dostanete poukaz e-mailem jako PDF.
             </p>
             <div className="rise rise-d3 mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg">
               <Link href="/vanoce" className="group inline-flex items-center gap-2">

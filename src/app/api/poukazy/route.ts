@@ -165,7 +165,7 @@ export async function POST(request: Request) {
         `Hodnota: ${formattedValue}`,
         recipient ? `Poukaz je pro: ${recipient}` : null,
         "",
-        "Na tenhle e-mail vám pošlu fakturu. Po zaplacení dostanete samotný poukaz.",
+        "Na tenhle e-mail vám pošlu fakturu. Po zaplacení dostanete samotný poukaz e-mailem jako PDF.",
         "",
         "Jirka Šedivec",
         "jirisedivec.cz",
@@ -180,7 +180,7 @@ export async function POST(request: Request) {
             ? `<p><strong>Poukaz je pro:</strong> ${escapeHtml(recipient)}</p>`
             : ""
         }
-        <p>Na tenhle e-mail vám pošlu fakturu. Po zaplacení dostanete samotný poukaz.</p>
+        <p>Na tenhle e-mail vám pošlu fakturu. Po zaplacení dostanete samotný poukaz e-mailem jako PDF.</p>
         <p>Jirka Šedivec<br>jirisedivec.cz</p>
       `,
     },

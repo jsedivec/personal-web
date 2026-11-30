@@ -79,8 +79,8 @@ export default function PoukazyForm() {
       <div className="space-y-4 py-8">
         <p className="font-display text-2xl text-foreground">Díky za objednávku.</p>
         <p className="max-w-md text-foreground/70">
-          Na e-mail vám pošlu fakturu. Po zaplacení dostanete samotný poukaz,
-          buď jako PDF, nebo i vytištěný, když budete chtít.
+          Na e-mail vám pošlu fakturu. Po zaplacení dostanete samotný poukaz
+          e-mailem jako PDF.
         </p>
         <button
           type="button"
@@ -202,7 +202,7 @@ export default function PoukazyForm() {
           value={form.note}
           onChange={(e) => setForm({ ...form, note: e.target.value })}
           className="w-full resize-none border-b border-foreground/20 bg-transparent py-3 transition-colors outline-none focus:border-teal"
-          placeholder="Třeba vzkaz nebo jestli chcete poukaz vytisknout"
+          placeholder="Třeba vzkaz"
         />
       </div>
 
@@ -235,7 +235,7 @@ export default function PoukazyForm() {
       )}
 
       <p className="text-sm text-foreground/45">
-        Pošlu vám fakturu e-mailem. Až ji zaplatíte, dostanete poukaz.
+        Pošlu vám fakturu e-mailem. Až ji zaplatíte, dostanete poukaz e-mailem jako PDF.
       </p>
     </form>
   );
