@@ -7,6 +7,7 @@ import Logo from "./Logo";
 const navItems = [
   { href: "/#o-mne", label: "O mně" },
   { href: "/#sluzby", label: "Služby" },
+  { href: "/poukazy", label: "Poukazy" },
   { href: "/#weby", label: "Weby" },
   { href: "/#kontakt", label: "Kontakt" },
 ];
@@ -36,12 +37,12 @@ export default function Navigation() {
           <ul className="hidden items-center gap-8 lg:flex">
             {navItems.map((item) => (
               <li key={item.href}>
-                <a
+                <Link
                   href={item.href}
                   className="text-sm text-foreground/70 transition-colors hover:text-foreground"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -76,13 +77,13 @@ export default function Navigation() {
           <ul className="mt-6 flex flex-col gap-1 border-t border-foreground/10 pt-6 pb-4 lg:hidden">
             {navItems.map((item) => (
               <li key={item.href}>
-                <a
+                <Link
                   href={item.href}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block py-3 font-display text-2xl text-foreground"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

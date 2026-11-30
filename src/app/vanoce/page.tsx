@@ -59,6 +59,10 @@ export default async function VanocePage({ searchParams }: PageProps) {
                 @jirka_sedivec
                 <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </a>
+              <Link href="/poukazy" className="group inline-flex items-center gap-2">
+                Dárkové poukazy
+                <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </Link>
               <Link href="/" className="group inline-flex items-center gap-2 text-foreground/65">
                 Domů
                 <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
