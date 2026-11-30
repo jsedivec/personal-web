@@ -109,7 +109,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Neplatný e-mail." }, { status: 400 });
   }
 
-  const to = process.env.CONTACT_TO_EMAIL ?? "jiri.sedivec@seznam.cz";
+  const to = process.env.POUKAZY_TO_EMAIL ?? "jiri.sedivec@seznam.cz";
   const from =
     process.env.RESEND_FROM_EMAIL ?? "Jirka Šedivec <kontakt@nalekci.cz>";
   const formattedValue = formatPoukazValue(value);
