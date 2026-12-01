@@ -27,13 +27,6 @@ export type VanoceDay = {
   challenge: boolean;
 };
 
-export const VANOCE_WEEKS: { heading: string; start: number; end: number }[] = [
-  { heading: "1. až 6. 12. · Kuchyně a cukroví", start: 1, end: 6 },
-  { heading: "7. až 12. 12. · Nákupy, trhy a návštěvy", start: 7, end: 12 },
-  { heading: "13. až 18. 12. · Stromeček, dárky a gauč", start: 13, end: 18 },
-  { heading: "19. až 24. 12. · Příprava na Štědrý den", start: 19, end: 24 },
-];
-
 export const VANOCE_DAYS: VanoceDay[] = [
   {
     day: 1,
