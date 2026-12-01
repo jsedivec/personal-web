@@ -39,7 +39,7 @@ export default function PoukazyPage() {
             </p>
             <div className="rise rise-d3 mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg">
               <Link href="/vanoce" className="group inline-flex items-center gap-2">
-                PROSINEC BOS
+                Advent v pohybu
                 <span className="transition-transform duration-300 group-hover:translate-x-1">
                   →
                 </span>

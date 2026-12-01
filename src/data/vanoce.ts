@@ -1,5 +1,5 @@
 /**
- * PROSINEC BOS, advent 2026.
+ * Advent v pohybu, advent 2026.
  *
  * Až natočíš Reel, vlož jeho URL do pole `reelUrl` u daného dne
  * a pushni změnu. Stačí odkaz ve tvaru:
@@ -31,7 +31,7 @@ export const VANOCE_DAYS: VanoceDay[] = [
   {
     day: 1,
     unlockDate: "2026-12-01",
-    title: "Bosky po papíře",
+    title: "Prosinec bos",
     purpose: "A po balicím papíře to neklouže.",
     exercise: "Choď dnes bos, klidně celý den. Nohy mají prostor.",
     reelUrl: "https://www.instagram.com/p/DgZVWtXiexz/",
