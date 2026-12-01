@@ -34,7 +34,7 @@ export const VANOCE_DAYS: VanoceDay[] = [
     title: "Bosky po papíře",
     purpose: "Chůze na boso pro vnímání rovnováhy, ať neuklouzneš, až se na zemi objeví balicí papír a stuhy.",
     exercise: "Pár minut pomalé bosé chůze po bytě. Vnímej celé chodidlo, palec o zem, a jestli došlapuješ přes celou plochu, ne jen přes vnější hranu.",
-    reelUrl: "",
+    reelUrl: "https://www.instagram.com/p/DgZVWtXiexz/",
     challenge: false,
   },
   {
