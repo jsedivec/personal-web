@@ -11,11 +11,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "PROSINEC BOS · Jirka Šedivec",
   description:
-    "24 krátkých cviků na advent. Každý den jedno okénko, video zůstává na Instagramu. #adventvpohybu",
+    "Výzva chodit celý prosinec bos. Nohy mají prostor a po balicím papíře to neklouže. #adventvpohybu",
   openGraph: {
     title: "PROSINEC BOS · Jirka Šedivec",
     description:
-      "24 krátkých cviků na advent. Každý den jedno okénko, video zůstává na Instagramu. #adventvpohybu",
+      "Výzva chodit celý prosinec bos. Nohy mají prostor a po balicím papíře to neklouže. #adventvpohybu",
     url: "https://jirisedivec.cz/vanoce",
     locale: "cs_CZ",
   },
@@ -46,8 +46,8 @@ export default async function VanocePage({ searchParams }: PageProps) {
               PROSINEC BOS
             </h1>
             <p className="rise rise-d2 mt-6 max-w-xl text-base leading-relaxed text-foreground/70 sm:text-lg">
-              24 krátkých cviků, jeden na každý adventní den. Videa zůstávají na
-              Instagramu, tady se každé ráno odemkne jedno okénko.
+              Výzva chodit celý prosinec bos. Nohy mají prostor a po balicím
+              papíře to neklouže.
             </p>
             <div className="rise rise-d3 mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg">
               <a
