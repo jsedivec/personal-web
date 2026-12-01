@@ -31,9 +31,9 @@ export const VANOCE_DAYS: VanoceDay[] = [
   {
     day: 1,
     unlockDate: "2026-12-01",
-    title: "Bosky po papíře",
-    purpose: "Chůze na boso pro vnímání rovnováhy, ať neuklouzneš, až se na zemi objeví balicí papír a stuhy.",
-    exercise: "Pár minut pomalé bosé chůze po bytě. Vnímej celé chodidlo, palec o zem, a jestli došlapuješ přes celou plochu, ne jen přes vnější hranu.",
+    title: "Prosinec bos",
+    purpose: "Když je podlaha studená, zkus tenké ponožky bez gumičky, nebo barefoot boty. Když to začne bolet, stačí přestat.",
+    exercise: "Choď dnes bos. Začni klidně jen pár minut doma a postupně to prodlužuj. Všímej si, jak se váha rozkládá po chodidle: po patě, po malíku i po palci. Bez těsných bot a stažených ponožek mají prsty prostor se rozevřít, svaly nohy a klenba se můžou víc zapojit a líp cítíš, jak stojíš. A po balicím papíře to taky neklouže.",
     reelUrl: "https://www.instagram.com/p/DgZVWtXiexz/",
     challenge: false,
   },
