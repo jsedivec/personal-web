@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import InstagramEmbed from "./InstagramEmbed";
+import VanoceDayModal from "./VanoceDayModal";
 import {
   INSTAGRAM_PROFILE_URL,
   VANOCE_DAYS,
@@ -18,10 +18,8 @@ function dayLabel(day: number): string {
 
 export default function VanoceCalendar({ initialUnlockedCount }: VanoceCalendarProps) {
   const unlockedCount = initialUnlockedCount;
-  const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const effectiveSelected = selectedDay ?? (unlockedCount > 0 ? unlockedCount : null);
-
-  const selected = VANOCE_DAYS.find((item) => item.day === effectiveSelected) ?? null;
+  const [openDay, setOpenDay] = useState<number | null>(null);
+  const selected = VANOCE_DAYS.find((item) => item.day === openDay) ?? null;
   const selectedUnlocked = selected ? selected.day <= unlockedCount : false;
 
   return (
@@ -33,33 +31,15 @@ export default function VanoceCalendar({ initialUnlockedCount }: VanoceCalendarP
               key={item.day}
               item={item}
               unlocked={item.day <= unlockedCount}
-              selected={effectiveSelected === item.day}
-              onSelect={() => setSelectedDay(item.day)}
+              selected={openDay === item.day}
+              onSelect={() => setOpenDay(item.day)}
             />
           ))}
         </div>
-
-        <div id="oknenko" className="mt-14 scroll-mt-28 sm:mt-20">
-          {selected && selectedUnlocked ? (
-            <UnlockedDetail item={selected} />
-          ) : selected ? (
-            <LockedDetail item={selected} />
-          ) : (
-            <p className="max-w-xl text-foreground/70">
-              První okénko se otevře 1. 12. Do té doby můžeš sledovat{" "}
-              <a
-                href={INSTAGRAM_PROFILE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-ember underline decoration-ember/30 underline-offset-4 hover:decoration-ember"
-              >
-                @jirka_sedivec
-              </a>
-              .
-            </p>
-          )}
-        </div>
       </div>
+      {selected && selectedUnlocked ? (
+        <VanoceDayModal item={selected} onClose={() => setOpenDay(null)} />
+      ) : null}
     </section>
   );
 }
@@ -116,85 +96,5 @@ function DoorBody({ item, unlocked }: { item: VanoceDay; unlocked: boolean }) {
         )}
       </span>
     </>
-  );
-}
-
-function UnlockedDetail({ item }: { item: VanoceDay }) {
-  const hasReel = item.reelUrl.trim().length > 0;
-
-  return (
-    <article className="grid gap-8 border-t border-gold/50 pt-10 lg:grid-cols-[minmax(0,1fr)_328px] lg:items-start lg:gap-12">
-      <div>
-        <p className="text-sm text-ember">Den {item.day} · {dayLabel(item.day)}</p>
-        <h2 className="mt-2 font-display text-3xl text-foreground sm:text-4xl lg:text-5xl">{item.title}</h2>
-        {item.challenge ? (
-          <p className="mt-3 text-sm tracking-wide text-ember uppercase">Výzva · zkus to se mnou</p>
-        ) : null}
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-foreground/75 sm:text-lg">
-          {item.exercise}
-        </p>
-        <p className="mt-4 max-w-xl text-sm leading-relaxed text-foreground/60">{item.purpose}</p>
-        {!hasReel ? (
-          <p className="mt-6 text-sm text-foreground/70">
-            Video ještě doplňuju. Zatím ho hledej na{" "}
-            <a
-              href={INSTAGRAM_PROFILE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ember underline decoration-ember/30 underline-offset-4 hover:decoration-ember"
-            >
-              Instagramu @jirka_sedivec
-            </a>
-            .
-          </p>
-        ) : (
-          <p className="mt-6 text-sm">
-            <a
-              href={item.reelUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ember underline decoration-ember/30 underline-offset-4 hover:decoration-ember"
-            >
-              Otevřít Reel na Instagramu
-            </a>
-          </p>
-        )}
-      </div>
-      <div className="justify-self-center lg:justify-self-end">
-        {hasReel ? (
-          <InstagramEmbed url={item.reelUrl} title={item.title} />
-        ) : (
-          <a
-            href={INSTAGRAM_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex aspect-[9/16] w-full max-w-[280px] flex-col items-center justify-center rounded-sm border border-gold/60 bg-sand px-6 text-center"
-          >
-            <span className="font-display text-5xl text-ember">{item.day}</span>
-            <span className="mt-3 text-sm text-foreground/70">Sledovat na Instagramu</span>
-          </a>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function LockedDetail({ item }: { item: VanoceDay }) {
-  return (
-    <div className="border-t border-foreground/10 pt-10">
-      <p className="font-display text-2xl text-foreground">Den {item.day} se otevře {dayLabel(item.day)}</p>
-      <p className="mt-3 max-w-xl text-foreground/70">
-        Do té doby můžeš sledovat nová videa na{" "}
-        <a
-          href={INSTAGRAM_PROFILE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-ember underline decoration-ember/30 underline-offset-4 hover:decoration-ember"
-        >
-          Instagramu @jirka_sedivec
-        </a>
-        .
-      </p>
-    </div>
   );
 }

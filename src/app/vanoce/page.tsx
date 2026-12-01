@@ -9,11 +9,11 @@ import { getUnlockedCount, parsePreviewDate } from "@/lib/vanoce";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Advent v pohybu · Jirka Šedivec",
+  title: "PROSINEC BOS · Jirka Šedivec",
   description:
     "24 krátkých cviků na advent. Každý den jedno okénko, video zůstává na Instagramu. #adventvpohybu",
   openGraph: {
-    title: "Advent v pohybu · Jirka Šedivec",
+    title: "PROSINEC BOS · Jirka Šedivec",
     description:
       "24 krátkých cviků na advent. Každý den jedno okénko, video zůstává na Instagramu. #adventvpohybu",
     url: "https://jirisedivec.cz/vanoce",
@@ -43,7 +43,7 @@ export default async function VanocePage({ searchParams }: PageProps) {
           <div className="relative mx-auto max-w-6xl">
             <p className="rise text-sm text-ember sm:text-base">#{VANOCE_HASHTAG}</p>
             <h1 className="rise rise-d1 mt-3 font-display text-4xl leading-[0.95] font-medium tracking-tight text-foreground sm:text-5xl lg:text-7xl">
-              Advent v pohybu
+              PROSINEC BOS
             </h1>
             <p className="rise rise-d2 mt-6 max-w-xl text-base leading-relaxed text-foreground/70 sm:text-lg">
               24 krátkých cviků, jeden na každý adventní den. Videa zůstávají na

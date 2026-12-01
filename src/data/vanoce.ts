@@ -1,5 +1,5 @@
 /**
- * Advent v pohybu, advent 2026.
+ * PROSINEC BOS, advent 2026.
  *
  * Až natočíš Reel, vlož jeho URL do pole `reelUrl` u daného dne
  * a pushni změnu. Stačí odkaz ve tvaru:
