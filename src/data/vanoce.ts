@@ -1,5 +1,5 @@
 /**
- * Trénink na Vánoce, advent 2026.
+ * Advent v pohybu, advent 2026.
  *
  * Až natočíš Reel, vlož jeho URL do pole `reelUrl` u daného dne
  * a pushni změnu. Stačí odkaz ve tvaru:
@@ -9,7 +9,7 @@
  * bez URL odkáže na profil @jirka_sedivec.
  */
 export const INSTAGRAM_PROFILE_URL = "https://www.instagram.com/jirka_sedivec";
-export const VANOCE_HASHTAG = "treninknavanoce";
+export const VANOCE_HASHTAG = "adventvpohybu";
 export const VANOCE_YEAR = 2026;
 export const VANOCE_TIMEZONE = "Europe/Prague";
 
@@ -27,13 +27,6 @@ export type VanoceDay = {
   challenge: boolean;
 };
 
-export const VANOCE_WEEKS: { heading: string; start: number; end: number }[] = [
-  { heading: "1. až 6. 12. · Kuchyně a cukroví", start: 1, end: 6 },
-  { heading: "7. až 12. 12. · Nákupy, trhy a návštěvy", start: 7, end: 12 },
-  { heading: "13. až 18. 12. · Stromeček, dárky a gauč", start: 13, end: 18 },
-  { heading: "19. až 24. 12. · Příprava na Štědrý den", start: 19, end: 24 },
-];
-
 export const VANOCE_DAYS: VanoceDay[] = [
   {
     day: 1,
@@ -41,7 +34,7 @@ export const VANOCE_DAYS: VanoceDay[] = [
     title: "Bosky po papíře",
     purpose: "Chůze na boso pro vnímání rovnováhy, ať neuklouzneš, až se na zemi objeví balicí papír a stuhy.",
     exercise: "Pár minut pomalé bosé chůze po bytě. Vnímej celé chodidlo, palec o zem, a jestli došlapuješ přes celou plochu, ne jen přes vnější hranu.",
-    reelUrl: "",
+    reelUrl: "https://www.instagram.com/p/DgZVWtXiexz/",
     challenge: false,
   },
   {

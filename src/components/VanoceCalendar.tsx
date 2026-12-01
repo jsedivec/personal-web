@@ -5,7 +5,6 @@ import InstagramEmbed from "./InstagramEmbed";
 import {
   INSTAGRAM_PROFILE_URL,
   VANOCE_DAYS,
-  VANOCE_WEEKS,
   type VanoceDay,
 } from "@/data/vanoce";
 
@@ -28,25 +27,17 @@ export default function VanoceCalendar({ initialUnlockedCount }: VanoceCalendarP
   return (
     <section className="pb-20 sm:pb-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        {VANOCE_WEEKS.map((week) => {
-          const days = VANOCE_DAYS.filter((item) => item.day >= week.start && item.day <= week.end);
-          return (
-            <div key={week.start} className="mt-12 first:mt-0 sm:mt-16">
-              <h2 className="font-display text-lg text-foreground sm:text-xl">{week.heading}</h2>
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-                {days.map((item) => (
-                  <Door
-                    key={item.day}
-                    item={item}
-                    unlocked={item.day <= unlockedCount}
-                    selected={effectiveSelected === item.day}
-                    onSelect={() => setSelectedDay(item.day)}
-                  />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+          {VANOCE_DAYS.map((item) => (
+            <Door
+              key={item.day}
+              item={item}
+              unlocked={item.day <= unlockedCount}
+              selected={effectiveSelected === item.day}
+              onSelect={() => setSelectedDay(item.day)}
+            />
+          ))}
+        </div>
 
         <div id="oknenko" className="mt-14 scroll-mt-28 sm:mt-20">
           {selected && selectedUnlocked ? (
