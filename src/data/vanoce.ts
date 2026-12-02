@@ -43,7 +43,7 @@ export const VANOCE_DAYS: VanoceDay[] = [
     title: "Palce na cukroví",
     purpose: "Ať palce poslouchají, až budeš zdobit cukroví a vázat drobné mašličky.",
     exercise: "Sedni si a rukou jen jemně oddál palec od ukazováku. Pak zkus palec zvednout a oddálit sám, bez tahu přes bolest. Pár pomalých opakování na každé noze.",
-    reelUrl: "",
+    reelUrl: "https://www.instagram.com/p/Dgb7UWQsXUz/",
     challenge: false,
   },
   {
