@@ -49,11 +49,11 @@ export const VANOCE_DAYS: VanoceDay[] = [
   {
     day: 3,
     unlockDate: "2026-12-03",
-    title: "Rohlíčky mezi prsty",
-    purpose: "Nácvik přesnosti pro vanilkové rohlíčky a drobné ozdoby. Rohlíček zůstává na talíři, mezi prsty je jen představa.",
-    exercise: "Roztáhni prsty u nohou, jako bys mezi ně chtěl položit rohlíčky, a vydrž pět pomalých dechů. Pak prsty na zemi lehce „hraj na piano“.",
-    reelUrl: "",
-    challenge: false,
+    title: "Podstata Vánoc",
+    purpose: "Jde o to potkat se, nebo si zavolat, s někým, s kým ses dlouho neslyšel.",
+    exercise: "Tento týden se sejdi, nebo si zavolej, s někým, s kým ses dlouho neslyšel. Nemusí to být dlouhé, stačí se ozvat.",
+    reelUrl: "https://www.instagram.com/reel/DgehEYxIo0G/",
+    challenge: true,
   },
   {
     day: 4,
