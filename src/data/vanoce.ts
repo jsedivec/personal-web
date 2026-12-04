@@ -58,11 +58,11 @@ export const VANOCE_DAYS: VanoceDay[] = [
   {
     day: 4,
     unlockDate: "2026-12-04",
-    title: "Utěrka, ruce od těsta",
-    purpose: "Když máš ruce od lineckého těsta, utěrku si můžeš přitáhnout nohou.",
-    exercise: "Na podlahu polož utěrku a prsty ji po malých kouscích přitahuj k sobě. Pak zkus to samé víc palcem. 8 až 10 přitažení každou nohou.",
-    reelUrl: "",
-    challenge: false,
+    title: "Vánoční nákup",
+    purpose: "Když neseš těžkou nákupní tašku, hlídej si záda.",
+    exercise: "Vezmi těžší tašku do jedné ruky a choď s ní 30 až 60 sekund, pak vyměň ruku. Stůj vzpřímeně, nenakláněj se do strany, ramena nech dole a zpevni břicho.",
+    reelUrl: "https://www.instagram.com/p/DghLdTKI5my/",
+    challenge: true,
   },
   {
     day: 5,
