@@ -131,9 +131,31 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
     if (!printOpen) return;
     const root = document.documentElement;
     root.classList.add("focus-printing");
-    const panel = document.getElementById("focus-print-panel");
-    panel?.scrollIntoView({ block: "start", behavior: "auto" });
-    return () => root.classList.remove("focus-printing");
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+    let cancelled = false;
+    let secondFrame = 0;
+
+    // Po vykreslení náhledu, a až potom scroll. Fokus pryč z tlačítka,
+    // ať ho prohlížeč nenechá nahoře a neskrývá panel pod ohybem.
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        const panel = document.getElementById("focus-print-panel");
+        const title = document.getElementById("focus-print-panel-title");
+        if (!panel) return;
+        title?.focus({ preventScroll: true });
+        panel.scrollIntoView({ block: "start", inline: "nearest", behavior });
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+      root.classList.remove("focus-printing");
+    };
   }, [printOpen]);
 
   // Při tisku čistý titulek, ať v záhlaví prohlížeče není celá věta z metadata.
@@ -606,9 +628,16 @@ function PrintPanel({
     <section
       id="focus-print-panel"
       className="focus-print-panel mt-6 rounded-sm border border-foreground/10 p-4 sm:p-5"
-      aria-label="Nastavení tisku"
+      aria-labelledby="focus-print-panel-title"
     >
-      <div className="focus-print-toolbar flex flex-col gap-5">
+      <h2
+        id="focus-print-panel-title"
+        tabIndex={-1}
+        className="font-display text-xl font-medium text-foreground outline-none sm:text-2xl"
+      >
+        Tisk tabulek
+      </h2>
+      <div className="focus-print-toolbar mt-5 flex flex-col gap-5">
         <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
           <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-8">
             <fieldset className="min-w-0">
