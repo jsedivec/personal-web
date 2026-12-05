@@ -1,5 +1,6 @@
 import Image from "next/image";
 import PoukazyBanner from "./PoukazyBanner";
+import SoustredeniBanner from "./SoustredeniBanner";
 import VanoceBanner from "./VanoceBanner";
 
 export default function Hero() {
@@ -16,6 +17,7 @@ export default function Hero() {
             <div className="mb-6 flex flex-wrap gap-2">
               <VanoceBanner />
               <PoukazyBanner />
+              <SoustredeniBanner />
             </div>
             <p className="rise text-sm leading-snug text-teal sm:text-base">
               učím lidi se lépe hýbat a tvořím weby

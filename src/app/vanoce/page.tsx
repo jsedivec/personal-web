@@ -63,6 +63,10 @@ export default async function VanocePage({ searchParams }: PageProps) {
                 Dárkové poukazy
                 <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </Link>
+              <Link href="/soustredeni" className="group inline-flex items-center gap-2">
+                Soustředění
+                <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </Link>
               <Link href="/" className="group inline-flex items-center gap-2 text-foreground/65">
                 Domů
                 <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>

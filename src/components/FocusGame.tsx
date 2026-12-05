@@ -1,0 +1,467 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  EXERCISES,
+  errorsLabel,
+  formatTime,
+  orderedCells,
+  shuffledCells,
+  type ExerciseId,
+} from "@/lib/soustredeni";
+import {
+  bestKey,
+  saveBest,
+  setStoredFlag,
+  useBestTimes,
+  useStoredFlag,
+} from "@/lib/soustredeni-storage";
+
+type Status = "ready" | "playing" | "done";
+
+type Result = {
+  ms: number;
+  mistakes: number;
+  previous: number | null;
+  record: boolean;
+};
+
+function subscribeFullscreen(onChange: () => void) {
+  document.addEventListener("fullscreenchange", onChange);
+  return () => document.removeEventListener("fullscreenchange", onChange);
+}
+
+function noopSubscribe() {
+  return () => {};
+}
+
+export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
+  const config = EXERCISES[exercise];
+  const [sizeValue, setSizeValue] = useState(config.defaultSize);
+  const size = config.sizes.find((item) => item.value === sizeValue) ?? config.sizes[0];
+
+  const [status, setStatus] = useState<Status>("ready");
+  const [order, setOrder] = useState<number[] | null>(null);
+  const [found, setFound] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [wrong, setWrong] = useState<number | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const [focusIndex, setFocusIndex] = useState(0);
+
+  const hint = useStoredFlag("hint", true);
+  const showTimer = useStoredFlag("timer", true);
+  const bestTimes = useBestTimes();
+  const best = bestTimes[bestKey(exercise, size.value)] ?? null;
+
+  const canFullscreen = useSyncExternalStore(
+    noopSubscribe,
+    () => document.fullscreenEnabled === true,
+    () => false,
+  );
+  const isFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => Boolean(document.fullscreenElement),
+    () => false,
+  );
+
+  const areaRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const startedAt = useRef(0);
+  const wrongTimer = useRef<number | null>(null);
+  const touched = useRef(false);
+
+  const cells = useMemo(() => order ?? orderedCells(size.cells), [order, size.cells]);
+  const labelOf = (value: number) => config.cellLabel(value, size.cells);
+
+  // Čas v desetinách sekundy.
+  useEffect(() => {
+    if (status !== "playing") return;
+    const id = window.setInterval(() => {
+      setElapsed(performance.now() - startedAt.current);
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [status]);
+
+  // Na telefonu během hraní zamkneme posun stránky pod hrou.
+  useEffect(() => {
+    if (status !== "playing") return;
+    if (!window.matchMedia("(max-width: 39.99rem)").matches) return;
+    const root = document.documentElement;
+    root.classList.add("focus-locked");
+    return () => root.classList.remove("focus-locked");
+  }, [status]);
+
+  // Fokus: po startu na první políčko, po konci zpět na tlačítko.
+  useEffect(() => {
+    if (!touched.current) return;
+    if (status === "playing") {
+      boardRef.current?.querySelector<HTMLButtonElement>("button[tabindex='0']")?.focus();
+    } else {
+      actionRef.current?.focus();
+    }
+  }, [status]);
+
+  useEffect(() => {
+    return () => {
+      if (wrongTimer.current !== null) window.clearTimeout(wrongTimer.current);
+    };
+  }, []);
+
+  function clearWrong() {
+    if (wrongTimer.current !== null) window.clearTimeout(wrongTimer.current);
+    wrongTimer.current = null;
+    setWrong(null);
+  }
+
+  function reset() {
+    clearWrong();
+    setStatus("ready");
+    setOrder(null);
+    setFound(0);
+    setMistakes(0);
+    setElapsed(0);
+    setResult(null);
+    setFocusIndex(0);
+  }
+
+  function start() {
+    touched.current = true;
+    clearWrong();
+    setOrder(shuffledCells(size.cells));
+    setFound(0);
+    setMistakes(0);
+    setElapsed(0);
+    setResult(null);
+    setFocusIndex(0);
+    setAnnouncement("");
+    startedAt.current = performance.now();
+    setStatus("playing");
+  }
+
+  function cancel() {
+    touched.current = true;
+    setAnnouncement("Hra zrušena.");
+    reset();
+  }
+
+  function changeSize(value: number) {
+    if (status === "playing") return;
+    setSizeValue(value);
+    reset();
+  }
+
+  function finish(finalMistakes: number, at: number) {
+    const ms = at - startedAt.current;
+    const previous = best;
+    const record = previous === null || ms < previous;
+    if (record) saveBest(bestKey(exercise, size.value), ms);
+    setElapsed(ms);
+    setResult({ ms, mistakes: finalMistakes, previous, record });
+    setAnnouncement(`Hotovo za ${formatTime(ms)}. ${errorsLabel(finalMistakes)}.`);
+    setStatus("done");
+  }
+
+  function tap(value: number, at: number) {
+    if (status !== "playing" || value < found) return;
+    if (value === found) {
+      const next = found + 1;
+      setFound(next);
+      if (next === size.cells) finish(mistakes, at);
+      return;
+    }
+    setMistakes((count) => count + 1);
+    setWrong(value);
+    setAnnouncement("Chyba.");
+    if (wrongTimer.current !== null) window.clearTimeout(wrongTimer.current);
+    wrongTimer.current = window.setTimeout(() => {
+      wrongTimer.current = null;
+      setWrong(null);
+    }, 350);
+  }
+
+  function onBoardKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const board = boardRef.current;
+    if (!board || status !== "playing") return;
+    const buttons = Array.from(board.querySelectorAll<HTMLButtonElement>("button"));
+    const current = buttons.findIndex((button) => button === document.activeElement);
+    if (current === -1) return;
+    const columns = getComputedStyle(board).gridTemplateColumns.split(" ").length;
+    let next = current;
+    if (event.key === "ArrowRight") next = current + 1;
+    else if (event.key === "ArrowLeft") next = current - 1;
+    else if (event.key === "ArrowDown") next = current + columns;
+    else if (event.key === "ArrowUp") next = current - columns;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = buttons.length - 1;
+    else return;
+    event.preventDefault();
+    if (next < 0 || next >= buttons.length) return;
+    buttons[next].focus();
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    } else {
+      void areaRef.current?.requestFullscreen().catch(() => {});
+    }
+  }
+
+  const first = labelOf(0);
+  const last = labelOf(size.cells - 1);
+  const nextLabel = found < size.cells ? labelOf(found) : last;
+  const playing = status === "playing";
+
+  const frameStyle = {
+    "--c": size.cols,
+    "--r": size.rows,
+    "--c-wide": size.colsWide,
+    "--r-wide": size.rowsWide,
+    "--len": config.labelLength(size.cells),
+  } as React.CSSProperties;
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
+        <Segmented
+          legend="Velikost"
+          disabled={playing}
+          options={config.sizes.map((item) => ({
+            value: item.value,
+            label: item.label,
+            ariaLabel: item.ariaLabel,
+          }))}
+          selected={size.value}
+          onSelect={changeSize}
+        />
+        <Segmented
+          legend="Nápověda"
+          options={[
+            { value: 1, label: "Zapnout", ariaLabel: "Zapnout nápovědu s dalším číslem" },
+            { value: 0, label: "Vypnout", ariaLabel: "Vypnout nápovědu" },
+          ]}
+          selected={hint ? 1 : 0}
+          onSelect={(value) => setStoredFlag("hint", value === 1)}
+        />
+        <Segmented
+          legend="Časovač"
+          options={[
+            { value: 1, label: "Zobrazit", ariaLabel: "Zobrazit časovač" },
+            { value: 0, label: "Skrýt", ariaLabel: "Skrýt časovač" },
+          ]}
+          selected={showTimer ? 1 : 0}
+          onSelect={(value) => setStoredFlag("timer", value === 1)}
+        />
+      </div>
+
+      <p className="mt-5 text-sm text-foreground/65">
+        Rekord pro {size.label}:{" "}
+        <span className="font-display text-base font-medium text-foreground">
+          {best === null ? "zatím žádný" : formatTime(best)}
+        </span>
+      </p>
+
+      <div
+        ref={areaRef}
+        className="focus-play mt-4"
+        data-playing={playing ? "true" : "false"}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <dl className="flex min-w-0 items-end gap-5 sm:gap-8">
+            <Stat label="Hledej" accent>
+              {playing ? (hint ? nextLabel : "?") : "·"}
+            </Stat>
+            <Stat label="Čas">
+              {playing && !showTimer ? "skryto" : formatTime(playing || status === "done" ? elapsed : 0)}
+            </Stat>
+            <Stat label="Nalezeno">
+              {found}/{size.cells}
+            </Stat>
+          </dl>
+          <div className="flex shrink-0 items-center gap-2">
+            {canFullscreen ? (
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                aria-pressed={isFullscreen}
+                aria-label={isFullscreen ? "Ukončit celou obrazovku" : "Zapnout celou obrazovku"}
+                className="hidden min-h-11 rounded-sm border border-foreground/20 px-3 text-sm text-foreground/80 transition-colors hover:border-teal/50 hover:text-foreground sm:inline-flex sm:items-center"
+              >
+                {isFullscreen ? "Zavřít celou obrazovku" : "Celá obrazovka"}
+              </button>
+            ) : null}
+            {playing ? (
+              <button
+                type="button"
+                onClick={cancel}
+                className="min-h-11 rounded-sm border border-foreground/25 px-4 text-sm font-medium text-foreground transition-colors hover:border-ember/60 hover:text-ember"
+              >
+                Zrušit
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="focus-stage">
+          <div className="focus-frame" data-exercise={exercise} style={frameStyle}>
+            <div
+              ref={boardRef}
+              role="group"
+              aria-label={`${config.name}, ${size.ariaLabel}`}
+              aria-hidden={status === "playing" ? undefined : true}
+              onKeyDown={onBoardKeyDown}
+              className={`focus-board ${status === "playing" ? "" : "pointer-events-none blur-[3px]"}`}
+            >
+              {cells.map((value, index) => {
+                const isFound = value < found;
+                const isWrong = wrong === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    tabIndex={playing && index === focusIndex ? 0 : -1}
+                    aria-disabled={isFound ? true : undefined}
+                    onFocus={() => setFocusIndex(index)}
+                    onClick={(event) => tap(value, event.timeStamp)}
+                    className={[
+                      "focus-cell flex items-center justify-center rounded-md border font-display font-medium tabular-nums motion-safe:transition-[opacity,background-color,color] motion-safe:duration-300",
+                      isWrong
+                        ? "border-ember bg-ember text-paper"
+                        : isFound
+                          ? "border-transparent bg-paper text-foreground opacity-20"
+                          : "border-foreground/15 bg-paper text-foreground active:bg-teal-soft [@media(hover:hover)]:hover:border-teal/60",
+                    ].join(" ")}
+                  >
+                    {labelOf(value)}
+                  </button>
+                );
+              })}
+            </div>
+
+            {status === "ready" ? (
+              <Overlay>
+                <p className="max-w-xs text-center text-base text-foreground/75">
+                  Najdi čísla od {first} do {last} popořadě.
+                </p>
+                <button
+                  ref={actionRef}
+                  type="button"
+                  onClick={start}
+                  className="mt-5 min-h-12 rounded-sm bg-teal px-8 font-display text-lg text-paper transition-colors hover:bg-teal/90"
+                >
+                  Start
+                </button>
+              </Overlay>
+            ) : null}
+
+            {status === "done" && result ? (
+              <Overlay>
+                <p className="text-sm tracking-wide text-ember uppercase">Hotovo</p>
+                <p className="mt-2 font-display text-5xl text-foreground sm:text-6xl">
+                  {formatTime(result.ms)}
+                </p>
+                <p className="mt-3 text-base text-foreground/75">{errorsLabel(result.mistakes)}</p>
+                <p className="mt-2 max-w-xs text-center text-base font-medium text-teal">
+                  {resultMessage(result)}
+                </p>
+                <button
+                  ref={actionRef}
+                  type="button"
+                  onClick={start}
+                  className="mt-6 min-h-12 rounded-sm bg-teal px-8 font-display text-lg text-paper transition-colors hover:bg-teal/90"
+                >
+                  Hrát znovu
+                </button>
+              </Overlay>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
+    </div>
+  );
+}
+
+function resultMessage(result: Result): string {
+  if (result.previous === null) return "První čas je uložený jako rekord.";
+  if (result.record) {
+    return `Nový rekord! O ${formatTime(result.previous - result.ms)} rychleji než dřív.`;
+  }
+  return `Rekord zůstává ${formatTime(result.previous)}.`;
+}
+
+function Overlay({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-paper/75 p-4">
+      {children}
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  accent,
+  children,
+}: {
+  label: string;
+  accent?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs tracking-wide text-foreground/55 uppercase">{label}</dt>
+      <dd
+        className={`font-display text-xl leading-tight whitespace-nowrap tabular-nums sm:text-3xl ${
+          accent ? "text-ember" : "text-foreground"
+        }`}
+      >
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+function Segmented({
+  legend,
+  options,
+  selected,
+  onSelect,
+  disabled,
+}: {
+  legend: string;
+  options: { value: number; label: string; ariaLabel: string }[];
+  selected: number;
+  onSelect: (value: number) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <fieldset className="min-w-0" disabled={disabled}>
+      <legend className="mb-2 text-xs tracking-wide text-foreground/55 uppercase">{legend}</legend>
+      <div className="inline-flex flex-wrap gap-0.5 rounded-sm border border-teal/30 p-0.5">
+        {options.map((option) => {
+          const active = option.value === selected;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={active}
+              aria-label={option.ariaLabel}
+              onClick={() => onSelect(option.value)}
+              className={`min-h-11 min-w-11 rounded-sm px-3 text-sm font-medium transition-colors disabled:opacity-50 ${
+                active ? "bg-teal text-paper" : "text-foreground/75 hover:bg-teal-soft"
+              }`}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
