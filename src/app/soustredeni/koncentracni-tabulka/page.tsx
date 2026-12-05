@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Navigation from "@/components/Navigation";
 
 const description =
-  "Koncentrační tabulka online: najdi čísla po řadě od nuly. Na výběr je 10, 25, 50 nebo 100 čísel, měření času, rekord a nápověda.";
+  "Koncentrační tabulka online: najdi čísla po řadě od nuly. Na výběr je 10, 25, 50 nebo 100 čísel, měření času a rekord.";
 
 export const metadata: Metadata = {
   title: "Koncentrační tabulka · Jirka Šedivec",

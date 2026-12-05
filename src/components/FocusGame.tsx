@@ -6,6 +6,7 @@ import {
   errorsLabel,
   formatTime,
   orderedCells,
+  printHeading,
   shuffledCells,
   type ExerciseId,
 } from "@/lib/soustredeni";
@@ -49,9 +50,10 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
   const [result, setResult] = useState<Result | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [focusIndex, setFocusIndex] = useState(0);
+  const [printOpen, setPrintOpen] = useState(false);
+  const [tablesPerPage, setTablesPerPage] = useState<1 | 2>(1);
+  const [printTables, setPrintTables] = useState<number[][]>([]);
 
-  const hintOn = useStoredFlag("hint", true);
-  const hint = config.hasHint && hintOn;
   const showTimer = useStoredFlag("timer", true);
   const bestTimes = useBestTimes();
   const best = bestTimes[bestKey(exercise, size.value)] ?? null;
@@ -111,6 +113,22 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
     };
   }, []);
 
+  // Dřívější přepínač dalšího čísla už v hře není, klíč z prohlížeče smažeme.
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem("soustredeni:v1:hint");
+    } catch {
+      /* prázdné */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!printOpen) return;
+    const root = document.documentElement;
+    root.classList.add("focus-printing");
+    return () => root.classList.remove("focus-printing");
+  }, [printOpen]);
+
   function clearWrong() {
     if (wrongTimer.current !== null) window.clearTimeout(wrongTimer.current);
     wrongTimer.current = null;
@@ -152,6 +170,27 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
     if (status === "playing") return;
     setSizeValue(value);
     reset();
+    const nextSize = config.sizes.find((item) => item.value === value);
+    if (printOpen && nextSize) setPrintTables(makePrintTables(tablesPerPage, nextSize.cells));
+  }
+
+  function makePrintTables(count: 1 | 2, cells: number) {
+    return Array.from({ length: count }, () => shuffledCells(cells));
+  }
+
+  function openPrint() {
+    setPrintTables(makePrintTables(tablesPerPage, size.cells));
+    setPrintOpen(true);
+  }
+
+  function reshufflePrint() {
+    setPrintTables(makePrintTables(tablesPerPage, size.cells));
+  }
+
+  function changeTablesPerPage(count: number) {
+    const next: 1 | 2 = count === 2 ? 2 : 1;
+    setTablesPerPage(next);
+    setPrintTables(makePrintTables(next, size.cells));
   }
 
   function finish(finalMistakes: number, at: number) {
@@ -211,9 +250,8 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
     }
   }
 
-  const last = labelOf(size.cells - 1);
-  const nextLabel = found < size.cells ? labelOf(found) : last;
   const playing = status === "playing";
+  const heading = printHeading(config.name, size.label, size.cells, exercise);
 
   const frameStyle = {
     "--c": size.cols,
@@ -237,17 +275,6 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
           selected={size.value}
           onSelect={changeSize}
         />
-        {config.hasHint ? (
-          <Segmented
-            legend="Nápověda"
-            options={[
-              { value: 1, label: "Zapnout", ariaLabel: "Zapnout nápovědu s dalším číslem" },
-              { value: 0, label: "Vypnout", ariaLabel: "Vypnout nápovědu" },
-            ]}
-            selected={hintOn ? 1 : 0}
-            onSelect={(value) => setStoredFlag("hint", value === 1)}
-          />
-        ) : null}
         <Segmented
           legend="Časovač"
           options={[
@@ -257,6 +284,18 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
           selected={showTimer ? 1 : 0}
           onSelect={(value) => setStoredFlag("timer", value === 1)}
         />
+        <div>
+          <p className="mb-2 text-xs tracking-wide text-foreground/55 uppercase">Tisk</p>
+          <button
+            type="button"
+            onClick={openPrint}
+            aria-expanded={printOpen}
+            aria-controls="focus-print-panel"
+            className="min-h-11 rounded-sm border border-teal/30 px-4 text-sm font-medium text-foreground transition-colors hover:bg-teal-soft"
+          >
+            Tisk / PDF
+          </button>
+        </div>
       </div>
 
       <p className="mt-5 text-sm text-foreground/65">
@@ -273,11 +312,6 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
       >
         <div className="flex items-center justify-between gap-3">
           <dl className="flex min-w-0 items-end gap-5 sm:gap-8">
-            {config.hasHint ? (
-              <Stat label="Hledej" accent>
-                {playing ? (hint ? nextLabel : "?") : "·"}
-              </Stat>
-            ) : null}
             <Stat label="Čas">
               {playing && !showTimer ? "skryto" : formatTime(playing || status === "done" ? elapsed : 0)}
             </Stat>
@@ -385,6 +419,22 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
         </div>
       </div>
 
+      {printOpen ? (
+        <PrintPanel
+          heading={heading}
+          cols={size.colsWide}
+          rows={size.rowsWide}
+          labelLength={config.labelLength(size.cells)}
+          labelOf={labelOf}
+          tables={printTables}
+          tablesPerPage={tablesPerPage}
+          onTablesPerPage={changeTablesPerPage}
+          onReshuffle={reshufflePrint}
+          onPrint={() => window.print()}
+          onClose={() => setPrintOpen(false)}
+        />
+      ) : null}
+
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>
@@ -467,5 +517,103 @@ function Segmented({
         })}
       </div>
     </fieldset>
+  );
+}
+
+function PrintPanel({
+  heading,
+  cols,
+  rows,
+  labelLength,
+  labelOf,
+  tables,
+  tablesPerPage,
+  onTablesPerPage,
+  onReshuffle,
+  onPrint,
+  onClose,
+}: {
+  heading: string;
+  cols: number;
+  rows: number;
+  labelLength: number;
+  labelOf: (value: number) => string;
+  tables: number[][];
+  tablesPerPage: 1 | 2;
+  onTablesPerPage: (value: number) => void;
+  onReshuffle: () => void;
+  onPrint: () => void;
+  onClose: () => void;
+}) {
+  const tableStyle = {
+    "--c": cols,
+    "--r": rows,
+    "--len": labelLength,
+  } as React.CSSProperties;
+
+  return (
+    <section
+      id="focus-print-panel"
+      className="focus-print-panel mt-6 rounded-sm border border-foreground/10 p-4 sm:p-5"
+      aria-label="Náhled tisku"
+    >
+      <div className="focus-print-toolbar flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+          <Segmented
+            legend="Tabulek na stránku"
+            options={[
+              { value: 1, label: "1", ariaLabel: "Jedna tabulka na stránku" },
+              { value: 2, label: "2", ariaLabel: "Dvě tabulky na stránku" },
+            ]}
+            selected={tablesPerPage}
+            onSelect={onTablesPerPage}
+          />
+          <button
+            type="button"
+            onClick={onReshuffle}
+            className="min-h-11 rounded-sm border border-foreground/20 px-4 text-sm font-medium text-foreground transition-colors hover:border-teal/50"
+          >
+            Nová tabulka
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={onPrint}
+            className="min-h-11 rounded-sm bg-teal px-5 text-sm font-medium text-paper transition-colors hover:bg-teal/90"
+          >
+            Tisk / PDF
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 rounded-sm border border-foreground/20 px-4 text-sm text-foreground/80 transition-colors hover:text-foreground"
+          >
+            Zavřít
+          </button>
+        </div>
+      </div>
+
+      <div className="focus-print-sheet" data-count={tablesPerPage} style={tableStyle}>
+        <p className="focus-print-title">{heading}</p>
+        <div className="focus-print-tables">
+          {tables.map((table, index) => (
+            <div
+              key={index}
+              className="focus-print-table"
+              role="img"
+              aria-label={tables.length === 1 ? heading : `${heading}, tabulka ${index + 1}`}
+            >
+              {table.map((value) => (
+                <span key={`${index}-${value}`} className="focus-print-cell">
+                  {labelOf(value)}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+        <p className="focus-print-footer">jirisedivec.cz</p>
+      </div>
+    </section>
   );
 }

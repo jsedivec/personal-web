@@ -21,8 +21,6 @@ export type Exercise = {
   name: string;
   defaultSize: number;
   sizes: ExerciseSize[];
-  /** Nápověda dalšího čísla je jen u koncentrační tabulky. */
-  hasHint: boolean;
   /** Text čísla na políčku, index začíná od nuly. */
   cellLabel: (index: number, cells: number) => string;
   /** Kolik znaků má nejdelší popisek (pro velikost písma). */
@@ -60,7 +58,6 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     name: "Schulteho tabulka",
     defaultSize: 5,
     sizes: schulteSizes,
-    hasHint: false,
     cellLabel: (index) => String(index + 1),
     labelLength: (cells) => String(cells).length,
     readyPrompt: (cells) => `Najdi čísla od 1 do ${cells} popořadě.`,
@@ -70,7 +67,6 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     name: "Koncentrační tabulka",
     defaultSize: 25,
     sizes: mrizkaSizes,
-    hasHint: true,
     cellLabel: (index, cells) => String(index).padStart(String(cells - 1).length, "0"),
     labelLength: (cells) => String(cells - 1).length,
     readyPrompt: (cells) => `Najdi ${cells} čísel od 0 do ${cells - 1} popořadě.`,
@@ -106,4 +102,9 @@ export function errorsLabel(count: number): string {
   if (count === 1) return "1 chyba";
   if (count >= 2 && count <= 4) return `${count} chyby`;
   return `${count} chyb`;
+}
+
+export function printHeading(name: string, sizeLabel: string, cells: number, kind: ExerciseId): string {
+  if (kind === "mrizka") return `${name} · ${cells} čísel`;
+  return `${name} · ${sizeLabel}`;
 }
