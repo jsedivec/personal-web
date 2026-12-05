@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Navigation from "@/components/Navigation";
 
 const description =
-  "Dvě krátká cvičení na soustředění: Schulteho tabulka a číselná mřížka. Měř si čas, sleduj rekord a zkus ho příště porazit.";
+  "Dvě krátká cvičení na soustředění: Schulteho tabulka a koncentrační tabulka. Měř si čas, sleduj rekord a zkus ho příště porazit.";
 
 export const metadata: Metadata = {
   title: "Soustředění · Jirka Šedivec",
@@ -27,10 +27,10 @@ const exercises = [
     cta: "Začít",
   },
   {
-    href: "/soustredeni/mrizka",
-    number: "00",
-    title: "Číselná mřížka",
-    text: "Najdi čísla po řadě od nuly. Mřížka má 10, 25, 50 nebo 100 polí. Čím větší, tím delší výdrž.",
+    href: "/soustredeni/koncentracni-tabulka",
+    number: "100",
+    title: "Koncentrační tabulka",
+    text: "Najdi čísla po řadě od nuly. Na výběr je 10, 25, 50 nebo 100 čísel. Čím větší tabulka, tím delší výdrž.",
     cta: "Začít",
   },
 ];

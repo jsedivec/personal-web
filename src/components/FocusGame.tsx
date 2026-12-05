@@ -50,7 +50,8 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
   const [announcement, setAnnouncement] = useState("");
   const [focusIndex, setFocusIndex] = useState(0);
 
-  const hint = useStoredFlag("hint", true);
+  const hintOn = useStoredFlag("hint", true);
+  const hint = config.hasHint && hintOn;
   const showTimer = useStoredFlag("timer", true);
   const bestTimes = useBestTimes();
   const best = bestTimes[bestKey(exercise, size.value)] ?? null;
@@ -210,7 +211,6 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
     }
   }
 
-  const first = labelOf(0);
   const last = labelOf(size.cells - 1);
   const nextLabel = found < size.cells ? labelOf(found) : last;
   const playing = status === "playing";
@@ -237,15 +237,17 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
           selected={size.value}
           onSelect={changeSize}
         />
-        <Segmented
-          legend="Nápověda"
-          options={[
-            { value: 1, label: "Zapnout", ariaLabel: "Zapnout nápovědu s dalším číslem" },
-            { value: 0, label: "Vypnout", ariaLabel: "Vypnout nápovědu" },
-          ]}
-          selected={hint ? 1 : 0}
-          onSelect={(value) => setStoredFlag("hint", value === 1)}
-        />
+        {config.hasHint ? (
+          <Segmented
+            legend="Nápověda"
+            options={[
+              { value: 1, label: "Zapnout", ariaLabel: "Zapnout nápovědu s dalším číslem" },
+              { value: 0, label: "Vypnout", ariaLabel: "Vypnout nápovědu" },
+            ]}
+            selected={hintOn ? 1 : 0}
+            onSelect={(value) => setStoredFlag("hint", value === 1)}
+          />
+        ) : null}
         <Segmented
           legend="Časovač"
           options={[
@@ -271,9 +273,11 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
       >
         <div className="flex items-center justify-between gap-3">
           <dl className="flex min-w-0 items-end gap-5 sm:gap-8">
-            <Stat label="Hledej" accent>
-              {playing ? (hint ? nextLabel : "?") : "·"}
-            </Stat>
+            {config.hasHint ? (
+              <Stat label="Hledej" accent>
+                {playing ? (hint ? nextLabel : "?") : "·"}
+              </Stat>
+            ) : null}
             <Stat label="Čas">
               {playing && !showTimer ? "skryto" : formatTime(playing || status === "done" ? elapsed : 0)}
             </Stat>
@@ -344,7 +348,7 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
             {status === "ready" ? (
               <Overlay>
                 <p className="max-w-xs text-center text-base text-foreground/75">
-                  Najdi čísla od {first} do {last} popořadě.
+                  {config.readyPrompt(size.cells)}
                 </p>
                 <button
                   ref={actionRef}

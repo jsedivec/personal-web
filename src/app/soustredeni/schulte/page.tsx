@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Navigation from "@/components/Navigation";
 
 const description =
-  "Schulteho tabulka online: klepej na čísla od jedničky nahoru. Velikosti od 3×3 do 7×7, měření času, rekord a nápověda.";
+  "Schulteho tabulka online: klepej na čísla od jedničky nahoru. Velikosti od 3×3 do 7×7, měření času a rekord.";
 
 export const metadata: Metadata = {
   title: "Schulteho tabulka · Jirka Šedivec",
@@ -29,7 +29,7 @@ export default function SchultePage() {
           intro="Klepej na čísla od jedničky po řadě. Začni na 5×5, až půjde čas dolů, zkus větší tabulku."
           links={[
             { href: "/soustredeni", label: "Všechna cvičení" },
-            { href: "/soustredeni/mrizka", label: "Číselná mřížka", muted: true },
+            { href: "/soustredeni/koncentracni-tabulka", label: "Koncentrační tabulka", muted: true },
           ]}
         />
         <section className="px-5 pb-12 sm:px-6 sm:pb-16">

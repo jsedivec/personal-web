@@ -21,10 +21,14 @@ export type Exercise = {
   name: string;
   defaultSize: number;
   sizes: ExerciseSize[];
+  /** Nápověda dalšího čísla je jen u koncentrační tabulky. */
+  hasHint: boolean;
   /** Text čísla na políčku, index začíná od nuly. */
   cellLabel: (index: number, cells: number) => string;
   /** Kolik znaků má nejdelší popisek (pro velikost písma). */
   labelLength: (cells: number) => number;
+  /** Pokyn před startem, bez doplňovaných nul. */
+  readyPrompt: (cells: number) => string;
 };
 
 const schulteSizes: ExerciseSize[] = [3, 4, 5, 6, 7].map((n) => ({
@@ -56,16 +60,20 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     name: "Schulteho tabulka",
     defaultSize: 5,
     sizes: schulteSizes,
+    hasHint: false,
     cellLabel: (index) => String(index + 1),
     labelLength: (cells) => String(cells).length,
+    readyPrompt: (cells) => `Najdi čísla od 1 do ${cells} popořadě.`,
   },
   mrizka: {
     id: "mrizka",
-    name: "Číselná mřížka",
+    name: "Koncentrační tabulka",
     defaultSize: 25,
     sizes: mrizkaSizes,
+    hasHint: true,
     cellLabel: (index, cells) => String(index).padStart(String(cells - 1).length, "0"),
     labelLength: (cells) => String(cells - 1).length,
+    readyPrompt: (cells) => `Najdi ${cells} čísel od 0 do ${cells - 1} popořadě.`,
   },
 };
 
