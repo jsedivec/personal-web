@@ -16,6 +16,12 @@ export default function Footer() {
           >
             Poukazy
           </Link>
+          <Link
+            href="/soustredeni"
+            className="text-foreground/60 transition-colors hover:text-foreground"
+          >
+            Soustředění
+          </Link>
           <a
             href="https://www.instagram.com/jirka_sedivec"
             target="_blank"
