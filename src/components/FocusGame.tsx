@@ -637,101 +637,98 @@ function PrintPanel({
       >
         Tisk tabulek
       </h2>
-      <div className="focus-print-toolbar mt-5 flex flex-col gap-5">
-        <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-8">
-            <fieldset className="min-w-0">
-              <legend className="mb-2 text-xs tracking-wide text-foreground/55 uppercase">
-                Tabulek na listu
-              </legend>
-              <div className="inline-flex flex-wrap gap-0.5 rounded-sm border border-teal/30 p-0.5">
-                <button
-                  type="button"
-                  aria-pressed={tablesPerPage === 1}
-                  onClick={() => onTablesPerPage(1)}
-                  className={`min-h-11 rounded-sm px-4 text-sm font-medium transition-colors ${
-                    tablesPerPage === 1 ? "bg-teal text-paper" : "text-foreground/75 hover:bg-teal-soft"
-                  }`}
-                >
-                  1 tabulka
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={tablesPerPage === 2}
-                  onClick={() => onTablesPerPage(2)}
-                  className={`min-h-11 rounded-sm px-4 text-sm font-medium transition-colors ${
-                    tablesPerPage === 2 ? "bg-teal text-paper" : "text-foreground/75 hover:bg-teal-soft"
-                  }`}
-                >
-                  2 tabulky
-                </button>
-              </div>
-            </fieldset>
-            <fieldset className="min-w-0">
-              <legend className="mb-2 text-xs tracking-wide text-foreground/55 uppercase">
-                Počet listů
-              </legend>
-              <div className="inline-flex items-center gap-1 rounded-sm border border-teal/30 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => onSheetCount(sheetCount - 1)}
-                  disabled={sheetCount <= 1}
-                  aria-label="O jeden list méně"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-lg font-medium text-foreground transition-colors hover:bg-teal-soft disabled:opacity-40"
-                >
-                  −
-                </button>
-                <input
-                  id="focus-print-sheet-count"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={MAX_PRINT_SHEETS}
-                  value={sheetCount}
-                  aria-label="Počet listů k tisku, od 1 do 20"
-                  onChange={(event) => {
-                    const raw = event.target.value;
-                    if (raw === "") return;
-                    const parsed = Number(raw);
-                    if (Number.isFinite(parsed)) onSheetCount(parsed);
-                  }}
-                  className="h-11 w-16 border-0 bg-transparent text-center font-display text-lg text-foreground tabular-nums outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => onSheetCount(sheetCount + 1)}
-                  disabled={sheetCount >= MAX_PRINT_SHEETS}
-                  aria-label="O jeden list více"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-lg font-medium text-foreground transition-colors hover:bg-teal-soft disabled:opacity-40"
-                >
-                  +
-                </button>
-              </div>
-              <p className="mt-2 text-xs text-foreground/55">1 až {MAX_PRINT_SHEETS} listů</p>
-            </fieldset>
+      <div className="focus-print-toolbar mt-5 flex flex-col gap-4">
+        <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+          <PrintControl legend="Tabulek na listu">
+            <div className="inline-flex h-11 box-border items-stretch gap-0.5 rounded-sm border border-teal/30 p-0.5">
+              <button
+                type="button"
+                aria-pressed={tablesPerPage === 1}
+                onClick={() => onTablesPerPage(1)}
+                className={`inline-flex items-center rounded-sm px-4 text-sm font-medium transition-colors ${
+                  tablesPerPage === 1 ? "bg-teal text-paper" : "text-foreground/75 hover:bg-teal-soft"
+                }`}
+              >
+                1 tabulka
+              </button>
+              <button
+                type="button"
+                aria-pressed={tablesPerPage === 2}
+                onClick={() => onTablesPerPage(2)}
+                className={`inline-flex items-center rounded-sm px-4 text-sm font-medium transition-colors ${
+                  tablesPerPage === 2 ? "bg-teal text-paper" : "text-foreground/75 hover:bg-teal-soft"
+                }`}
+              >
+                2 tabulky
+              </button>
+            </div>
+          </PrintControl>
+          <PrintControl legend="Počet listů" hint={`1 až ${MAX_PRINT_SHEETS} listů`}>
+            <div className="inline-flex h-11 box-border items-stretch gap-0.5 rounded-sm border border-teal/30 p-0.5">
+              <button
+                type="button"
+                onClick={() => onSheetCount(sheetCount - 1)}
+                disabled={sheetCount <= 1}
+                aria-label="O jeden list méně"
+                className="inline-flex w-11 shrink-0 items-center justify-center rounded-sm text-lg font-medium text-foreground transition-colors hover:bg-teal-soft disabled:opacity-40"
+              >
+                −
+              </button>
+              <input
+                id="focus-print-sheet-count"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_PRINT_SHEETS}
+                value={sheetCount}
+                aria-label="Počet listů k tisku, od 1 do 20"
+                onChange={(event) => {
+                  const raw = event.target.value;
+                  if (raw === "") return;
+                  const parsed = Number(raw);
+                  if (Number.isFinite(parsed)) onSheetCount(parsed);
+                }}
+                className="h-full w-16 border-0 bg-transparent text-center font-display text-lg text-foreground tabular-nums outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => onSheetCount(sheetCount + 1)}
+                disabled={sheetCount >= MAX_PRINT_SHEETS}
+                aria-label="O jeden list více"
+                className="inline-flex w-11 shrink-0 items-center justify-center rounded-sm text-lg font-medium text-foreground transition-colors hover:bg-teal-soft disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
+          </PrintControl>
+          <PrintControl>
             <button
               type="button"
               onClick={onReshuffle}
-              className="min-h-11 rounded-sm border border-foreground/20 px-4 text-sm font-medium text-foreground transition-colors hover:border-teal/50"
+              className="inline-flex h-11 items-center justify-center rounded-sm border border-foreground/20 px-4 text-sm font-medium text-foreground transition-colors hover:border-teal/50"
             >
               Zamíchat znovu
             </button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={onPrint}
-              className="min-h-11 rounded-sm bg-teal px-5 text-sm font-medium text-paper transition-colors hover:bg-teal/90"
-            >
-              Tisk / PDF
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-11 rounded-sm border border-foreground/20 px-4 text-sm text-foreground/80 transition-colors hover:text-foreground"
-            >
-              Zavřít
-            </button>
+          </PrintControl>
+          <div className="flex flex-wrap items-start gap-2 sm:ml-auto">
+            <PrintControl>
+              <button
+                type="button"
+                onClick={onPrint}
+                className="inline-flex h-11 items-center justify-center rounded-sm bg-teal px-5 text-sm font-medium text-paper transition-colors hover:bg-teal/90"
+              >
+                Tisk / PDF
+              </button>
+            </PrintControl>
+            <PrintControl>
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex h-11 items-center justify-center rounded-sm border border-foreground/20 px-4 text-sm text-foreground/80 transition-colors hover:text-foreground"
+              >
+                Zavřít
+              </button>
+            </PrintControl>
           </div>
         </div>
         <p className="text-sm text-foreground/70">{printSummary(sheetCount, tablesPerPage)}</p>
@@ -753,6 +750,43 @@ function PrintPanel({
         </p>
       ) : null}
     </section>
+  );
+}
+
+function PrintControl({
+  legend,
+  hint,
+  children,
+}: {
+  legend?: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  const spacer = "\u00a0";
+  const body = (
+    <>
+      <span
+        className="flex h-4 items-center text-xs tracking-wide text-foreground/55 uppercase"
+        aria-hidden={legend ? undefined : true}
+      >
+        {legend ?? spacer}
+      </span>
+      <div className="mt-2 flex h-11 items-stretch">{children}</div>
+      <span className="mt-2 flex h-4 items-center text-xs text-foreground/55" aria-hidden={hint ? undefined : true}>
+        {hint ?? spacer}
+      </span>
+    </>
+  );
+
+  if (!legend) {
+    return <div className="min-w-0">{body}</div>;
+  }
+
+  return (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="sr-only">{legend}</legend>
+      {body}
+    </fieldset>
   );
 }
 
