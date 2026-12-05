@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
   EXERCISES,
+  MAX_PRINT_SHEETS,
   errorsLabel,
   formatTime,
+  makePrintSheets,
   orderedCells,
   printHeading,
+  printShape,
   shuffledCells,
   type ExerciseId,
 } from "@/lib/soustredeni";
@@ -52,7 +56,8 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
   const [focusIndex, setFocusIndex] = useState(0);
   const [printOpen, setPrintOpen] = useState(false);
   const [tablesPerPage, setTablesPerPage] = useState<1 | 2>(1);
-  const [printTables, setPrintTables] = useState<number[][]>([]);
+  const [sheetCount, setSheetCount] = useState(1);
+  const [printSheets, setPrintSheets] = useState<number[][][]>([]);
 
   const showTimer = useStoredFlag("timer", true);
   const bestTimes = useBestTimes();
@@ -126,8 +131,30 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
     if (!printOpen) return;
     const root = document.documentElement;
     root.classList.add("focus-printing");
+    const panel = document.getElementById("focus-print-panel");
+    panel?.scrollIntoView({ block: "start", behavior: "auto" });
     return () => root.classList.remove("focus-printing");
   }, [printOpen]);
+
+  // Při tisku čistý titulek, ať v záhlaví prohlížeče není celá věta z metadata.
+  useEffect(() => {
+    if (!printOpen) return;
+    const previous = document.title;
+    const title = printHeading(config.name, size.label, size.cells, exercise);
+    const onBefore = () => {
+      document.title = title;
+    };
+    const onAfter = () => {
+      document.title = previous;
+    };
+    window.addEventListener("beforeprint", onBefore);
+    window.addEventListener("afterprint", onAfter);
+    return () => {
+      window.removeEventListener("beforeprint", onBefore);
+      window.removeEventListener("afterprint", onAfter);
+      document.title = previous;
+    };
+  }, [printOpen, config.name, size.label, size.cells, exercise]);
 
   function clearWrong() {
     if (wrongTimer.current !== null) window.clearTimeout(wrongTimer.current);
@@ -171,26 +198,28 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
     setSizeValue(value);
     reset();
     const nextSize = config.sizes.find((item) => item.value === value);
-    if (printOpen && nextSize) setPrintTables(makePrintTables(tablesPerPage, nextSize.cells));
-  }
-
-  function makePrintTables(count: 1 | 2, cells: number) {
-    return Array.from({ length: count }, () => shuffledCells(cells));
+    if (printOpen && nextSize) setPrintSheets(makePrintSheets(sheetCount, tablesPerPage, nextSize.cells));
   }
 
   function openPrint() {
-    setPrintTables(makePrintTables(tablesPerPage, size.cells));
+    setPrintSheets(makePrintSheets(sheetCount, tablesPerPage, size.cells));
     setPrintOpen(true);
   }
 
   function reshufflePrint() {
-    setPrintTables(makePrintTables(tablesPerPage, size.cells));
+    setPrintSheets(makePrintSheets(sheetCount, tablesPerPage, size.cells));
   }
 
   function changeTablesPerPage(count: number) {
     const next: 1 | 2 = count === 2 ? 2 : 1;
     setTablesPerPage(next);
-    setPrintTables(makePrintTables(next, size.cells));
+    setPrintSheets(makePrintSheets(sheetCount, next, size.cells));
+  }
+
+  function changeSheetCount(count: number) {
+    const next = Math.min(MAX_PRINT_SHEETS, Math.max(1, Math.round(count)));
+    setSheetCount(next);
+    setPrintSheets(makePrintSheets(next, tablesPerPage, size.cells));
   }
 
   function finish(finalMistakes: number, at: number) {
@@ -252,6 +281,7 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
 
   const playing = status === "playing";
   const heading = printHeading(config.name, size.label, size.cells, exercise);
+  const printGrid = printShape(size, tablesPerPage);
 
   const frameStyle = {
     "--c": size.cols,
@@ -422,18 +452,41 @@ export default function FocusGame({ exercise }: { exercise: ExerciseId }) {
       {printOpen ? (
         <PrintPanel
           heading={heading}
-          cols={size.colsWide}
-          rows={size.rowsWide}
+          cols={printGrid.cols}
+          rows={printGrid.rows}
           labelLength={config.labelLength(size.cells)}
           labelOf={labelOf}
-          tables={printTables}
+          preview={printSheets[0] ?? []}
+          sheetCount={sheetCount}
           tablesPerPage={tablesPerPage}
           onTablesPerPage={changeTablesPerPage}
+          onSheetCount={changeSheetCount}
           onReshuffle={reshufflePrint}
           onPrint={() => window.print()}
           onClose={() => setPrintOpen(false)}
         />
       ) : null}
+
+      {printOpen && printSheets.length > 0
+        ? createPortal(
+            <div className="focus-print-root" aria-hidden="true">
+              {printSheets.map((tables, sheetIndex) => (
+                <PrintSheetView
+                  key={sheetIndex}
+                  className="focus-print-sheet"
+                  heading={heading}
+                  cols={printGrid.cols}
+                  rows={printGrid.rows}
+                  labelLength={config.labelLength(size.cells)}
+                  labelOf={labelOf}
+                  tables={tables}
+                  tablesPerPage={tablesPerPage}
+                />
+              ))}
+            </div>,
+            document.body,
+          )
+        : null}
 
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
@@ -526,9 +579,11 @@ function PrintPanel({
   rows,
   labelLength,
   labelOf,
-  tables,
+  preview,
+  sheetCount,
   tablesPerPage,
   onTablesPerPage,
+  onSheetCount,
   onReshuffle,
   onPrint,
   onClose,
@@ -538,12 +593,158 @@ function PrintPanel({
   rows: number;
   labelLength: number;
   labelOf: (value: number) => string;
-  tables: number[][];
+  preview: number[][];
+  sheetCount: number;
   tablesPerPage: 1 | 2;
   onTablesPerPage: (value: number) => void;
+  onSheetCount: (value: number) => void;
   onReshuffle: () => void;
   onPrint: () => void;
   onClose: () => void;
+}) {
+  return (
+    <section
+      id="focus-print-panel"
+      className="focus-print-panel mt-6 rounded-sm border border-foreground/10 p-4 sm:p-5"
+      aria-label="Nastavení tisku"
+    >
+      <div className="focus-print-toolbar flex flex-col gap-5">
+        <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-8">
+            <fieldset className="min-w-0">
+              <legend className="mb-2 text-xs tracking-wide text-foreground/55 uppercase">
+                Tabulek na listu
+              </legend>
+              <div className="inline-flex flex-wrap gap-0.5 rounded-sm border border-teal/30 p-0.5">
+                <button
+                  type="button"
+                  aria-pressed={tablesPerPage === 1}
+                  onClick={() => onTablesPerPage(1)}
+                  className={`min-h-11 rounded-sm px-4 text-sm font-medium transition-colors ${
+                    tablesPerPage === 1 ? "bg-teal text-paper" : "text-foreground/75 hover:bg-teal-soft"
+                  }`}
+                >
+                  1 tabulka
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={tablesPerPage === 2}
+                  onClick={() => onTablesPerPage(2)}
+                  className={`min-h-11 rounded-sm px-4 text-sm font-medium transition-colors ${
+                    tablesPerPage === 2 ? "bg-teal text-paper" : "text-foreground/75 hover:bg-teal-soft"
+                  }`}
+                >
+                  2 tabulky
+                </button>
+              </div>
+            </fieldset>
+            <fieldset className="min-w-0">
+              <legend className="mb-2 text-xs tracking-wide text-foreground/55 uppercase">
+                Počet listů
+              </legend>
+              <div className="inline-flex items-center gap-1 rounded-sm border border-teal/30 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => onSheetCount(sheetCount - 1)}
+                  disabled={sheetCount <= 1}
+                  aria-label="O jeden list méně"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-lg font-medium text-foreground transition-colors hover:bg-teal-soft disabled:opacity-40"
+                >
+                  −
+                </button>
+                <input
+                  id="focus-print-sheet-count"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MAX_PRINT_SHEETS}
+                  value={sheetCount}
+                  aria-label="Počet listů k tisku, od 1 do 20"
+                  onChange={(event) => {
+                    const raw = event.target.value;
+                    if (raw === "") return;
+                    const parsed = Number(raw);
+                    if (Number.isFinite(parsed)) onSheetCount(parsed);
+                  }}
+                  className="h-11 w-16 border-0 bg-transparent text-center font-display text-lg text-foreground tabular-nums outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => onSheetCount(sheetCount + 1)}
+                  disabled={sheetCount >= MAX_PRINT_SHEETS}
+                  aria-label="O jeden list více"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-lg font-medium text-foreground transition-colors hover:bg-teal-soft disabled:opacity-40"
+                >
+                  +
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-foreground/55">1 až {MAX_PRINT_SHEETS} listů</p>
+            </fieldset>
+            <button
+              type="button"
+              onClick={onReshuffle}
+              className="min-h-11 rounded-sm border border-foreground/20 px-4 text-sm font-medium text-foreground transition-colors hover:border-teal/50"
+            >
+              Zamíchat znovu
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onPrint}
+              className="min-h-11 rounded-sm bg-teal px-5 text-sm font-medium text-paper transition-colors hover:bg-teal/90"
+            >
+              Tisk / PDF
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 rounded-sm border border-foreground/20 px-4 text-sm text-foreground/80 transition-colors hover:text-foreground"
+            >
+              Zavřít
+            </button>
+          </div>
+        </div>
+        <p className="text-sm text-foreground/70">{printSummary(sheetCount, tablesPerPage)}</p>
+      </div>
+
+      <PrintSheetView
+        className="focus-print-preview"
+        heading={heading}
+        cols={cols}
+        rows={rows}
+        labelLength={labelLength}
+        labelOf={labelOf}
+        tables={preview}
+        tablesPerPage={tablesPerPage}
+      />
+      {sheetCount > 1 ? (
+        <p className="mt-3 text-sm text-foreground/55">
+          Náhled ukazuje první list. Další listy se při tisku zamíchají samostatně.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function PrintSheetView({
+  className,
+  heading,
+  cols,
+  rows,
+  labelLength,
+  labelOf,
+  tables,
+  tablesPerPage,
+}: {
+  className: string;
+  heading: string;
+  cols: number;
+  rows: number;
+  labelLength: number;
+  labelOf: (value: number) => string;
+  tables: number[][];
+  tablesPerPage: 1 | 2;
 }) {
   const tableStyle = {
     "--c": cols,
@@ -552,68 +753,38 @@ function PrintPanel({
   } as React.CSSProperties;
 
   return (
-    <section
-      id="focus-print-panel"
-      className="focus-print-panel mt-6 rounded-sm border border-foreground/10 p-4 sm:p-5"
-      aria-label="Náhled tisku"
-    >
-      <div className="focus-print-toolbar flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-          <Segmented
-            legend="Tabulek na stránku"
-            options={[
-              { value: 1, label: "1", ariaLabel: "Jedna tabulka na stránku" },
-              { value: 2, label: "2", ariaLabel: "Dvě tabulky na stránku" },
-            ]}
-            selected={tablesPerPage}
-            onSelect={onTablesPerPage}
-          />
-          <button
-            type="button"
-            onClick={onReshuffle}
-            className="min-h-11 rounded-sm border border-foreground/20 px-4 text-sm font-medium text-foreground transition-colors hover:border-teal/50"
+    <div className={className} data-count={tablesPerPage} style={tableStyle}>
+      <p className="focus-print-title">{heading}</p>
+      <div className="focus-print-tables">
+        {tables.map((table, index) => (
+          <div
+            key={index}
+            className="focus-print-table"
+            role="img"
+            aria-label={tables.length === 1 ? heading : `${heading}, tabulka ${index + 1}`}
           >
-            Nová tabulka
-          </button>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onPrint}
-            className="min-h-11 rounded-sm bg-teal px-5 text-sm font-medium text-paper transition-colors hover:bg-teal/90"
-          >
-            Tisk / PDF
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 rounded-sm border border-foreground/20 px-4 text-sm text-foreground/80 transition-colors hover:text-foreground"
-          >
-            Zavřít
-          </button>
-        </div>
+            {table.map((value) => (
+              <span key={`${index}-${value}`} className="focus-print-cell">
+                {labelOf(value)}
+              </span>
+            ))}
+          </div>
+        ))}
       </div>
-
-      <div className="focus-print-sheet" data-count={tablesPerPage} style={tableStyle}>
-        <p className="focus-print-title">{heading}</p>
-        <div className="focus-print-tables">
-          {tables.map((table, index) => (
-            <div
-              key={index}
-              className="focus-print-table"
-              role="img"
-              aria-label={tables.length === 1 ? heading : `${heading}, tabulka ${index + 1}`}
-            >
-              {table.map((value) => (
-                <span key={`${index}-${value}`} className="focus-print-cell">
-                  {labelOf(value)}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-        <p className="focus-print-footer">jirisedivec.cz</p>
-      </div>
-    </section>
+      <p className="focus-print-footer">jirisedivec.cz</p>
+    </div>
   );
+}
+
+function printSummary(sheets: number, tablesPerPage: 1 | 2): string {
+  const listy =
+    sheets === 1 ? "1 list" : sheets >= 2 && sheets <= 4 ? `${sheets} listy` : `${sheets} listů`;
+  if (tablesPerPage === 1) {
+    return sheets === 1
+      ? "K tisku je 1 list s 1 tabulkou."
+      : `K tisku jsou ${listy}, na každém 1 tabulka.`;
+  }
+  return sheets === 1
+    ? "K tisku je 1 list se 2 tabulkami."
+    : `K tisku jsou ${listy}, na každém 2 tabulky.`;
 }

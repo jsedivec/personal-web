@@ -108,3 +108,44 @@ export function printHeading(name: string, sizeLabel: string, cells: number, kin
   if (kind === "mrizka") return `${name} · ${cells} čísel`;
   return `${name} · ${sizeLabel}`;
 }
+
+export const MAX_PRINT_SHEETS = 20;
+
+export type PrintGrid = {
+  cols: number;
+  rows: number;
+};
+
+/** Rozložení, které na A4 dá největší políčka. */
+export function printShape(size: ExerciseSize, tablesPerPage: 1 | 2): PrintGrid {
+  const unique: PrintGrid[] = [];
+  for (const candidate of [
+    { cols: size.cols, rows: size.rows },
+    { cols: size.colsWide, rows: size.rowsWide },
+  ]) {
+    if (!unique.some((item) => item.cols === candidate.cols && item.rows === candidate.rows)) {
+      unique.push(candidate);
+    }
+  }
+
+  const availW = 186;
+  const availH = tablesPerPage === 1 ? 248 : 118;
+  let best = unique[0];
+  let bestCell = 0;
+  for (const candidate of unique) {
+    const cell = Math.min(availW / candidate.cols, availH / candidate.rows);
+    if (cell > bestCell) {
+      best = candidate;
+      bestCell = cell;
+    }
+  }
+  return best;
+}
+
+/** Nově zamíchané tabulky pro zadaný počet listů. Volat jen z obsluhy události. */
+export function makePrintSheets(sheetCount: number, tablesPerPage: 1 | 2, cells: number): number[][][] {
+  const sheets = Math.min(MAX_PRINT_SHEETS, Math.max(1, Math.round(sheetCount)));
+  return Array.from({ length: sheets }, () =>
+    Array.from({ length: tablesPerPage }, () => shuffledCells(cells)),
+  );
+}
