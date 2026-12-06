@@ -4,7 +4,7 @@ const PREFIX = "soustredeni:v1:";
 const CHANGE_EVENT = "soustredeni-storage";
 const BEST_KEY = `${PREFIX}best`;
 
-function read(key: string): string | null {
+export function readStored(key: string): string | null {
   try {
     return window.localStorage.getItem(key);
   } catch {
@@ -12,7 +12,7 @@ function read(key: string): string | null {
   }
 }
 
-function write(key: string, value: string) {
+export function writeStored(key: string, value: string) {
   try {
     window.localStorage.setItem(key, value);
   } catch {
@@ -21,7 +21,7 @@ function write(key: string, value: string) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-function subscribe(onChange: () => void) {
+export function subscribeStored(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener(CHANGE_EVENT, onChange);
   return () => {
@@ -33,8 +33,8 @@ function subscribe(onChange: () => void) {
 /** Přepínač uložený v prohlížeči. Na serveru a při hydrataci vrací výchozí hodnotu. */
 export function useStoredFlag(name: string, fallback: boolean): boolean {
   const raw = useSyncExternalStore(
-    subscribe,
-    () => read(`${PREFIX}${name}`),
+    subscribeStored,
+    () => readStored(`${PREFIX}${name}`),
     () => null,
   );
   if (raw === null) return fallback;
@@ -42,7 +42,7 @@ export function useStoredFlag(name: string, fallback: boolean): boolean {
 }
 
 export function setStoredFlag(name: string, value: boolean) {
-  write(`${PREFIX}${name}`, value ? "1" : "0");
+  writeStored(`${PREFIX}${name}`, value ? "1" : "0");
 }
 
 function parseBest(raw: string | null): Record<string, number> {
@@ -63,8 +63,8 @@ function parseBest(raw: string | null): Record<string, number> {
 /** Nejlepší časy v milisekundách podle klíče cvičení a velikosti. */
 export function useBestTimes(): Record<string, number> {
   const raw = useSyncExternalStore(
-    subscribe,
-    () => read(BEST_KEY),
+    subscribeStored,
+    () => readStored(BEST_KEY),
     () => null,
   );
   return useMemo(() => parseBest(raw), [raw]);
@@ -75,7 +75,7 @@ export function bestKey(exercise: string, size: number): string {
 }
 
 export function saveBest(key: string, ms: number) {
-  const current = parseBest(read(BEST_KEY));
+  const current = parseBest(readStored(BEST_KEY));
   current[key] = Math.round(ms);
-  write(BEST_KEY, JSON.stringify(current));
+  writeStored(BEST_KEY, JSON.stringify(current));
 }
