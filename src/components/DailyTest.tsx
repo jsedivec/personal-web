@@ -203,6 +203,7 @@ export default function DailyTest() {
         trials,
         early,
         metrics,
+        durationMs: PVT_DURATION_MS,
       });
       setOutcome({ kind: "saved", entry, verdict: evaluate(entry, earlier) });
       setAnnouncement("Test je hotový.");
@@ -307,7 +308,7 @@ export default function DailyTest() {
     <div>
       {TEST_BUILD ? (
         <p className="mb-4 rounded-sm border border-ember/50 bg-ember-soft px-3 py-2 text-sm text-foreground">
-          Testovací build: test trvá jen {minutesText(PVT_DURATION_MS)}. Ostrá verze trvá 3 minuty.
+          Testovací build: test trvá jen {minutesText(PVT_DURATION_MS)}. Ostrá verze trvá 1 minutu.
         </p>
       ) : null}
 
@@ -430,12 +431,16 @@ function SetupView({
             co nejrychleji klepni nebo stiskni mezerník.
           </li>
           <li className="border-t border-foreground/10 pt-3">
-            Obdélník přichází po náhodné pauze 1 až 4 sekundy. Klepnutí před ním se počítá jako předčasné.
+            Obdélník přichází po náhodné pauze 1 až 3 sekundy. Klepnutí před ním se počítá jako předčasné.
           </li>
           <li className="border-t border-foreground/10 pt-3">
             Test nepřerušuj. Když přepneš kartu, zruší se a výsledek se neuloží.
           </li>
         </ol>
+        <p className="mt-5 max-w-xl text-sm text-foreground/65">
+          Je to zkrácená verze na jednu minutu. Je méně přesná než klasický tříminutový PVT B, hodí se
+          ale k každodennímu sledování.
+        </p>
         <div className="mt-6">
           <Notices />
         </div>
@@ -616,7 +621,7 @@ function VerdictView({ verdict }: { verdict: Verdict }) {
         <p className="mt-2 max-w-xl text-foreground/70">
           {verdict.familiarization
             ? "Tohle je seznamovací test. Do tvé výchozí hodnoty se nepočítá."
-            : `Semafor se ukáže, až bude ${verdict.need} srovnatelných testů (stejné zařízení, stejné ovládání, stejná část dne, posledních ${BASELINE_DAYS} dní). Zatím jich je ${verdict.have}.`}
+            : `Semafor se ukáže, až bude ${verdict.need} srovnatelných testů (stejné zařízení, stejné ovládání, stejná část dne, stejná délka, posledních ${BASELINE_DAYS} dní). Zatím jich je ${verdict.have}.`}
         </p>
       </div>
     );

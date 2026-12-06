@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Navigation from "@/components/Navigation";
 
 const description =
-  "Cvičení na soustředění: Schulteho tabulka, koncentrační tabulka, denní test reakce na 3 minuty a hra Go a No go. Vše v prohlížeči, data zůstávají u tebe.";
+  "Cvičení na soustředění: Schulteho tabulka, koncentrační tabulka, denní test reakce na 1 minutu a hra Go a No go. Vše v prohlížeči, data zůstávají u tebe.";
 
 export const metadata: Metadata = {
   title: "Soustředění · Jirka Šedivec",
@@ -38,9 +38,9 @@ const exercises = [
 const reactions = [
   {
     href: "/soustredeni/denni-test",
-    number: "3:00",
+    number: "1:00",
     title: "Denní test reakce",
-    text: "Tři minuty, jeden obdélník a tvoje reakce. Po pár dnech uvidíš, jak se tvoje rychlost liší od tvé obvyklé hladiny.",
+    text: "Jedna minuta, jeden obdélník a tvoje reakce. Po pár dnech uvidíš, jak se tvoje rychlost liší od tvé obvyklé hladiny.",
     cta: "Otevřít test",
   },
   {

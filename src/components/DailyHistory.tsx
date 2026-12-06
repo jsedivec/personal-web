@@ -6,6 +6,7 @@ import {
   type Light,
   type Verdict,
   TIME_WINDOW_LABEL,
+  durationOf,
   entriesToCsv,
   evaluate,
   formatSpeed,
@@ -30,6 +31,16 @@ export const LIGHT_NAME: Record<Light, string> = {
 const dateFormat = new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric" });
 const timeFormat = new Intl.DateTimeFormat("cs-CZ", { hour: "2-digit", minute: "2-digit" });
 
+function durationLabel(ms: number): string {
+  if (ms === 60_000) return "1 minuta";
+  if (ms === 180_000) return "3 minuty";
+  if (ms < 60_000) return `${Math.round(ms / 1000)} s`;
+  const minutes = Math.round(ms / 60_000);
+  if (minutes === 1) return "1 minuta";
+  if (minutes >= 2 && minutes <= 4) return `${minutes} minuty`;
+  return `${minutes} minut`;
+}
+
 function verdictFor(entries: DailyEntry[], index: number): Verdict {
   return evaluate(entries[index], entries.slice(0, index));
 }
@@ -38,6 +49,7 @@ const CHART_POINTS = 14;
 
 export default function DailyHistory({ entries }: { entries: DailyEntry[] }) {
   const [picked, setPicked] = useState<string | null>(null);
+  const [pickedDuration, setPickedDuration] = useState<number | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
   if (entries.length === 0) {
@@ -54,9 +66,14 @@ export default function DailyHistory({ entries }: { entries: DailyEntry[] }) {
   const group = picked && groups.includes(picked) ? picked : latestGroup;
 
   // Pořadí v celé historii zůstává, ať se výchozí hodnota počítá ze správných dřívějších testů.
-  const indexed = entries
+  const inGroup = entries
     .map((entry, index) => ({ entry, index }))
     .filter(({ entry }) => groupOf(entry) === group);
+  const durations = Array.from(new Set(inGroup.map(({ entry }) => durationOf(entry))));
+  const latestDuration = inGroup.length ? durationOf(inGroup[inGroup.length - 1].entry) : 60_000;
+  const duration =
+    pickedDuration !== null && durations.includes(pickedDuration) ? pickedDuration : latestDuration;
+  const indexed = inGroup.filter(({ entry }) => durationOf(entry) === duration);
   const recent = indexed.slice(-CHART_POINTS);
   const verdicts = recent.map(({ index }) => verdictFor(entries, index));
 
@@ -121,6 +138,32 @@ export default function DailyHistory({ entries }: { entries: DailyEntry[] }) {
       ) : (
         <p className="mb-3 text-sm text-foreground/65">Zařízení a ovládání: {groupLabel(group)}</p>
       )}
+
+      {durations.length > 1 ? (
+        <div className="mb-4">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Délka testu">
+            {durations.map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={item === duration}
+                onClick={() => setPickedDuration(item)}
+                className={`min-h-11 rounded-sm border px-4 text-sm font-medium transition-colors ${
+                  item === duration
+                    ? "border-teal bg-teal text-paper"
+                    : "border-teal/30 text-foreground/75 hover:bg-teal-soft"
+                }`}
+              >
+                {durationLabel(item)}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-foreground/60">
+            Testy o různé délce se do stejné výchozí hodnoty nepočítají. Semafor u každé délky bere jen
+            testy stejné délky.
+          </p>
+        </div>
+      ) : null}
 
       <figure className="m-0">
         <svg

@@ -6,12 +6,14 @@
 /** Délka denního testu. Testovací build může zkrátit přes NEXT_PUBLIC_REAKCE_TEST_SECONDS. */
 const testSeconds = Number(process.env.NEXT_PUBLIC_REAKCE_TEST_SECONDS);
 export const TEST_BUILD = Number.isFinite(testSeconds) && testSeconds > 0;
-export const PVT_DURATION_MS = TEST_BUILD ? testSeconds * 1000 : 180_000;
+export const PVT_DURATION_MS = TEST_BUILD ? testSeconds * 1000 : 60_000;
 /** Kolik platných odpovědí je potřeba, aby se test uložil. */
-export const PVT_MIN_VALID = TEST_BUILD ? 4 : 30;
+export const PVT_MIN_VALID = TEST_BUILD ? 4 : 20;
+/** Starší záznamy bez uložené délky vznikly v tříminutové verzi. */
+export const LEGACY_PVT_DURATION_MS = 180_000;
 
 export const ISI_MIN_MS = 1000;
-export const ISI_MAX_MS = 4000;
+export const ISI_MAX_MS = 3000;
 export const FALSE_START_MS = 100;
 export const LAPSE_MS = 355;
 export const STIMULUS_TIMEOUT_MS = 30_000;
@@ -70,6 +72,8 @@ export type DailyEntry = {
   trials: Trial[];
   early: number;
   metrics: PvtMetrics;
+  /** Délka testu v ms. Chybějící hodnota u starších záznamů znamená 3 minuty. */
+  durationMs: number;
   /** Seznamovací pokus se do výchozí hodnoty nepočítá. */
   familiarization: boolean;
 };
@@ -159,19 +163,28 @@ export type Baseline = {
 
 const DAY_MS = 86_400_000;
 
+/** Délka testu. Starší záznam bez pole se bere jako tříminutový. */
+export function durationOf(entry: { durationMs?: number }): number {
+  return typeof entry.durationMs === "number" && entry.durationMs > 0
+    ? entry.durationMs
+    : LEGACY_PVT_DURATION_MS;
+}
+
 /**
  * Výchozí hodnota pro test: dřívější testy ze stejného zařízení a způsobu ovládání,
- * ze stejné části dne, z posledních 14 dní, bez seznamovacích.
+ * ze stejné části dne, stejné délky, z posledních 14 dní, bez seznamovacích.
  */
 export function baselineFor(entry: DailyEntry, earlier: DailyEntry[]): Baseline {
   const at = new Date(entry.startedAt);
   const window = timeWindowOf(at);
   const since = at.getTime() - BASELINE_DAYS * DAY_MS;
+  const duration = durationOf(entry);
   const comparable = earlier.filter((other) => {
     const t = new Date(other.startedAt);
     return (
       !other.familiarization &&
       groupOf(other) === groupOf(entry) &&
+      durationOf(other) === duration &&
       timeWindowOf(t) === window &&
       t.getTime() >= since &&
       t.getTime() < at.getTime()
@@ -206,9 +219,12 @@ export function evaluate(entry: DailyEntry, earlier: DailyEntry[]): Verdict {
   return { kind: "light", light: lightFromZ(z), z, baseline };
 }
 
-/** Zda je zařazení do seznamovacích testů: prvních několik testů v dané skupině. */
-export function isFamiliarization(entries: DailyEntry[], group: string): boolean {
-  return entries.filter((entry) => groupOf(entry) === group).length < FAMILIARIZATION_TESTS;
+/** Zda je zařazení do seznamovacích testů: prvních několik testů v dané skupině a délce. */
+export function isFamiliarization(entries: DailyEntry[], group: string, durationMs: number): boolean {
+  return (
+    entries.filter((entry) => groupOf(entry) === group && durationOf(entry) === durationMs).length <
+    FAMILIARIZATION_TESTS
+  );
 }
 
 export function parseEntries(raw: string | null): DailyEntry[] {
@@ -216,15 +232,17 @@ export function parseEntries(raw: string | null): DailyEntry[] {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is DailyEntry =>
-        !!item &&
-        typeof item === "object" &&
-        typeof (item as DailyEntry).startedAt === "string" &&
-        typeof (item as DailyEntry).metrics?.speed === "number" &&
-        typeof (item as DailyEntry).device === "string" &&
-        typeof (item as DailyEntry).input === "string",
-    );
+    return parsed
+      .filter(
+        (item): item is DailyEntry =>
+          !!item &&
+          typeof item === "object" &&
+          typeof (item as DailyEntry).startedAt === "string" &&
+          typeof (item as DailyEntry).metrics?.speed === "number" &&
+          typeof (item as DailyEntry).device === "string" &&
+          typeof (item as DailyEntry).input === "string",
+      )
+      .map((item) => ({ ...item, durationMs: durationOf(item) }));
   } catch {
     return [];
   }
@@ -248,6 +266,7 @@ const CSV_HEADER = [
   "variace_procent",
   "predcasne_reakce",
   "seznamovaci",
+  "delka_ms",
   "obnovovaci_frekvence_hz",
 ];
 
@@ -276,6 +295,7 @@ export function entriesToCsv(entries: DailyEntry[]): string {
       entry.metrics.cv.toFixed(1),
       entry.metrics.falseStarts,
       entry.familiarization,
+      durationOf(entry),
       entry.refreshHz,
     ]
       .map(csvCell)

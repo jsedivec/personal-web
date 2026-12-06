@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import {
   type DailyEntry,
   type GngResult,
+  durationOf,
   groupOf,
   isFamiliarization,
   parseEntries,
@@ -31,7 +32,7 @@ export function commitDailyEntry(draft: Omit<DailyEntry, "familiarization">): {
   const earlier = parseEntries(readStored(DAILY_KEY));
   const entry: DailyEntry = {
     ...draft,
-    familiarization: isFamiliarization(earlier, groupOf(draft)),
+    familiarization: isFamiliarization(earlier, groupOf(draft), durationOf(draft)),
   };
   writeStored(DAILY_KEY, JSON.stringify([...earlier, entry].slice(-MAX_DAILY)));
   return { entry, earlier };
