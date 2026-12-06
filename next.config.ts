@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
+  async redirects() {
+    return [
+      {
+        source: "/soustredeni/mrizka",
+        destination: "/soustredeni/koncentracni-tabulka",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
