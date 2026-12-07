@@ -85,11 +85,11 @@ export const VANOCE_DAYS: VanoceDay[] = [
   {
     day: 7,
     unlockDate: "2026-12-07",
-    title: "Kotníky po nákupu",
-    purpose: "Obnova kotníků po odpoledni s taškami a v zimních botách.",
-    exercise: "Sed, kroužení kotníkem osmkrát každým směrem, pomalu, jako bys palcem kreslil velký kruh. Obě nohy.",
-    reelUrl: "",
-    challenge: false,
+    title: "Vánoční parket",
+    purpose: "Firemní večírek nemusí znamenat celou noc u stolu.",
+    exercise: "Ukážu ti pár jednoduchých tanečních pohybů, které zvládne každý a se kterými se na parketu budeš cítit jistě. Pusť si video a zkus to se mnou.",
+    reelUrl: "https://www.instagram.com/reel/Dgo1qiCoL-S/",
+    challenge: true,
   },
   {
     day: 8,
