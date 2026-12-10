@@ -111,7 +111,14 @@ export default function VanoceDayModal({ item, onClose }: VanoceDayModalProps) {
               {item.challenge ? (
                 <p className="text-sm tracking-wide text-ember uppercase">Výzva · zkus to se mnou</p>
               ) : null}
-              <p className="text-base leading-relaxed text-foreground/75 sm:text-lg">{item.exercise}</p>
+              {item.exercise.split(/\n\s*\n/).map((paragraph, index) => (
+                <p
+                  key={index}
+                  className={`text-base leading-relaxed text-foreground/75 sm:text-lg${index > 0 ? " mt-4" : ""}`}
+                >
+                  {paragraph}
+                </p>
+              ))}
               <p className="mt-4 text-sm leading-relaxed text-foreground/60">{item.purpose}</p>
               {hasReel ? (
                 <p className="mt-6 text-sm">
