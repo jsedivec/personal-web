@@ -119,7 +119,14 @@ export default function VanoceDayModal({ item, onClose }: VanoceDayModalProps) {
                   {paragraph}
                 </p>
               ))}
-              <p className="mt-4 text-sm leading-relaxed text-foreground/60">{item.purpose}</p>
+              {item.purpose.split(/\n\s*\n/).map((paragraph, index) => (
+                <p
+                  key={index}
+                  className={`text-sm leading-relaxed text-foreground/60${index > 0 ? " mt-3" : " mt-4"}`}
+                >
+                  {paragraph}
+                </p>
+              ))}
               {hasReel ? (
                 <p className="mt-6 text-sm">
                   <a
